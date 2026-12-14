@@ -45,7 +45,7 @@ def card(e):
     slug = e['slug']
     keys = ' '.join([e['year'], e['kind'], e['title'], e['summary'], *e['items']])
     return f'''<article class="lc-card" data-search="{h(keys)}">
-<a href="./{slug}/" class="lc-card-link"><div class="lc-thumb"><img src="./images/{slug}-cover.webp" alt="" width="{e['w']}" height="{e['h']}" loading="lazy" decoding="async"></div>
+<a href="./{slug}/" class="lc-card-link"><div class="lc-thumb"><img src="./images/{e['thumb_file']}" alt="" width="{e['thumb_w']}" height="{e['thumb_h']}" loading="lazy" decoding="async"></div>
 <div class="lc-card-text"><div class="lc-meta"><span>{h(e['kind'])}</span> <span>{h(e['date'])}</span></div>
 <h3>{h(e['title'])}</h3><p>{h(e['summary'])}</p><span class="lc-go" aria-hidden="true">查看图版 ↗</span></div></a></article>'''
 def detail(e, i):
@@ -75,8 +75,11 @@ def detail(e, i):
 
 expected = {(e['year'], e['folder']) for e in events}
 found = {(f.parent.name, f.name) for y in archive.iterdir() if y.is_dir() and not y.name.startswith('.') for f in y.iterdir() if f.is_dir() and not f.name.startswith('.')}
-if found != expected:
-    raise ValueError(f"请同步 events.json 中的目录：未登记 {found-expected} / 路径缺失 {expected-found}")
+if expected - found:
+    raise ValueError(f"归档中缺少已发布的记录：{sorted(expected-found)}")
+if found - expected:
+    # The local archive can contain research-only events that have not been edited for the site.
+    print(f"仅存本地、未加入网页编辑清单的活动：{sorted(found-expected)}")
 slugs = [e['slug'] for e in events]
 if len(set(slugs)) != len(slugs) or not all(re.fullmatch('[a-z0-9-]+', s) for s in slugs):
     raise ValueError('记录的 slug 须为唯一标识')
@@ -87,6 +90,11 @@ for e in events:
     texts = '\n'.join(f.read_text(encoding='utf-8-sig') for f in folder.glob('*.txt'))
     if not e['sheets_src'] or not (originals / e['cover']).is_file():
         raise FileNotFoundError('缺少图版或封面：' + str(folder))
+    if 'promo_cover' in e:
+        name = e['promo_cover']
+        if (not name or Path(name).name != name or Path(name).suffix.lower() not in {'.jpg', '.jpeg', '.png', '.webp'}
+                or not (folder / '宣传图' / name).is_file()):
+            raise FileNotFoundError(f"缺少已选宣传封面：{folder} / {name}")
     for _, url in e['sources']:
         if not url.startswith('https://') or url not in texts:
             raise ValueError(f'归档说明中未找到来源：{url}')
@@ -94,6 +102,13 @@ for e in events:
     slug = e['slug']
     folder = archive / e['year'] / e['folder']
     e['w'], e['h'] = webp(folder/'原始资源图'/e['cover'], OUT/'images'/f'{slug}-cover.webp', 880 if slug=='shaft-ten-anniversary' else 512, 82)
+    e['thumb_file'] = f'{slug}-cover.webp'
+    e['thumb_w'], e['thumb_h'] = e['w'], e['h']
+    if 'promo_cover' in e:
+        e['thumb_file'] = f'{slug}-promo.webp'
+        e['thumb_w'], e['thumb_h'] = webp(
+            folder / '宣传图' / e['promo_cover'], OUT / 'images' / e['thumb_file'], 640, 85
+        )
     e['sheets'] = []
     for n, src in enumerate(e['sheets_src'], 1):
         w, height = webp(src, OUT/'images'/f'{slug}-{n:02d}.webp', 2400, 90)
