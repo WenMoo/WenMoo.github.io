@@ -72,3 +72,11 @@
 @media(max-width:800px){.lc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-thumb{height:138px}.lc-intro{padding:24px}.lc-hero{grid-template-columns:1.2fr 1fr}}
 @media(max-width:560px){.lc{margin-top:26px}.lc-hero{grid-template-columns:1fr}.lc .lc-intro h1{font-size:36px;margin:9px 0}.lc .lc-intro h1 br{display:none}.lc .lc-intro h1 span{margin-left:.15em}.lc-counts{margin-top:10px}.lc-intro p{font-size:14px}.lc-feature{min-height:0;aspect-ratio:2.15}.lc .lc-feature img{object-position:50% 62%}.lc-feature span{bottom:8px;left:8px;font-size:11px}.lc-index{margin:22px 0}.lc-grid{grid-template-columns:1fr;gap:12px}.lc-card-link{flex-direction:row}.lc-thumb{width:30%;height:auto;min-height:128px;flex-shrink:0;border-bottom:0;border-right:1px solid var(--line);padding:4px}.lc .lc-thumb img{height:100%;max-height:170px}.lc-card-text{padding:12px;gap:6px}.lc-card h3{font-size:18px}.lc-card p{font-size:13px;line-height:1.65}.lc-year-head h2{font-size:29px}.lc-year{margin-bottom:32px}.lc-items>div{grid-template-columns:1fr;gap:3px}.lc-filter{gap:6px}.lc-filter label{display:block}.lc-filter input{width:185px}.lc-back{margin-bottom:18px}.lc-year{scroll-margin-top:83px}}
 @media(max-width:355px){.lc .lc-intro h1{font-size:30px}.lc-thumb{width:25%}.lc-filter input{width:165px}}
+
+/* Compact art overview: accessible native disclosure, scoped to its gallery. */
+.lc-detail .lc-sheet-evidence{margin:0 0 20px;padding:10px 12px;border:1px solid var(--line);border-radius:3px}
+.lc-detail .lc-sheet-evidence summary{cursor:pointer;color:var(--accent);font-weight:650;overflow-wrap:anywhere}
+.lc-detail .lc-sheet-evidence summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lc-detail .lc-sheet-evidence[open] summary{margin-bottom:12px}
+.lc-detail .lc-sheet-evidence ul{padding-left:1.2em;overflow-wrap:anywhere}
+.lc-detail .lc-sheet-evidence li a{text-decoration:underline;text-underline-offset:3px}
